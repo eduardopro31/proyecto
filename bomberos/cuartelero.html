@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cuartelero — Libro de Guardia</title>
+
+  <!-- Validación de seguridad y aplicación inmediata del tema global -->
+  <script>
+    (function () {
+      try { localStorage.removeItem("bomberos_cuartelero_auth"); } catch (e) {}
+
+      const isAuth = sessionStorage.getItem("bomberos_cuartelero_auth") === "true";
+
+      if (!isAuth) {
+        document.documentElement.style.display = "none";
+        alert("Acceso denegado: Debes ingresar primero al sistema desde la pantalla principal e iniciar sesión.");
+        window.location.replace("index.html");
+        return;
+      }
+
+      const savedTheme = localStorage.getItem("bomberos_theme");
+      if (savedTheme === "dark") {
+        document.documentElement.classList.add("dark-theme");
+      } else {
+        document.documentElement.classList.remove("dark-theme");
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="styles/cuartelero.css" />
+</head>
+<body>
+  <div class="apparatus-stripe" aria-hidden="true"></div>
+
+  <!-- Barra superior de estación -->
+  <header class="cuartelero-header">
+    <div class="brand-section">
+      <div class="crest-mark">
+        <img src="Imagenes/Emblema.jpg" alt="Escudo Cuerpo de Bomberos" class="crest-logo-img" />
+      </div>
+      <div class="brand-titles">
+        <h1>Cuerpo de Bomberos</h1>
+        <span class="brand-badge">Puesto de Cuartelero</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <!-- Reloj de pared de guardia activa -->
+      <div class="station-clock-box" title="Tiempo restante para el cierre de esta guardia (09:00 AM)">
+        <span class="clock-label">Guardia Activa</span>
+        <span class="guardia-timer" id="guardiaTimer">Calculando...</span>
+      </div>
+
+      <button type="button" class="btn-theme-toggle" id="btnThemeCuartelero" title="Alternar Modo Bomberos / Modo Oscuro">
+        <span class="btn-icon-wrap" id="themeCuarteleroIcon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </span>
+        <span id="themeCuarteleroText">Modo Oscuro</span>
+      </button>
+
+      <button type="button" class="btn-logout" id="btnLogout" title="Cerrar sesión">
+        <span class="btn-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </span>
+        <span>Cerrar sesión</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Espacio de trabajo en 2 columnas: Columna de turno + Libro cronológico -->
+  <main class="cuartelero-workspace">
+    <!-- Columna lateral de información de guardia y controles -->
+    <aside class="shift-sidebar">
+      <div class="shift-summary">
+        <span class="shift-kicker">Turno en curso</span>
+        <h2 id="sectionTitle">Partes de la Guardia del Día</h2>
+        <p class="toolbar-date" id="currentDateText">Cargando fecha...</p>
+        <div class="guardia-pill" id="guardiaTurnoPill">
+          <span id="guardiaHorarioText">Turno: 09:00 AM a 09:00 AM</span>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <button type="button" class="btn-read-partes" id="btnLeerPartes">
+          <span class="btn-icon-wrap" id="readBtnIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+          </span>
+          <span id="readBtnText">Leer partes del día</span>
+        </button>
+
+        <button type="button" class="btn-create-parte" id="btnCrearParte" title="Registrar nuevo parte en la guardia activa">
+          <span class="btn-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </span>
+          <span>Crear parte</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Libro cronológico de partes -->
+    <section class="ledger-section" aria-label="Registro de partes">
+      <div class="ledger-watermark" aria-hidden="true">
+        <img src="Imagenes/Emblema.jpg" alt="" />
+      </div>
+      <div class="ledger-header">
+        <div class="ledger-title-group">
+          <h3 id="viewModeTitle">Registro de Partes</h3>
+          <span class="badge-count" id="partesCountBadge">Últimos partes registrados</span>
+        </div>
+        <span class="partes-note">Solo lectura</span>
+      </div>
+
+      <div class="partes-list" id="partesList">
+        <!-- Renderizado dinámico desde scripts/cuartelero.js -->
+      </div>
+    </section>
+  </main>
+
+
+  <!-- Modal para Crear Nuevo Parte -->
+  <div class="modal-backdrop" id="modalCrearParte" hidden role="dialog" aria-modal="true" aria-labelledby="modalCrearParteTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Libro de Guardia</span>
+          <h3 id="modalCrearParteTitle">Registrar Nuevo Parte</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnCerrarModalParte" aria-label="Cerrar ventana" title="Cerrar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form class="modal-form" id="formCrearParte" novalidate>
+        <div class="form-field">
+          <div class="field-label-row">
+            <label for="parteTituloInput">Título del parte</label>
+            <span class="char-counter" id="tituloCounter">0 / 30</span>
+          </div>
+          <input
+            type="text"
+            id="parteTituloInput"
+            class="field-input"
+            maxlength="30"
+            placeholder="Ej. Rescate vehicular Ruta 5"
+            required
+          />
+        </div>
+
+        <div class="form-field">
+          <div class="field-label-row">
+            <label for="parteDescripcionInput">Descripción</label>
+            <span class="char-counter" id="descripcionCounter">0 / 300</span>
+          </div>
+          <textarea
+            id="parteDescripcionInput"
+            class="field-textarea"
+            maxlength="300"
+            rows="5"
+            placeholder="Describe brevemente la novedad, unidades despachadas y acciones realizadas..."
+            required
+          ></textarea>
+        </div>
+
+        <p class="modal-time-note">
+          La fecha y hora exacta del registro se guardarán automáticamente al confirmar.
+        </p>
+
+        <p class="modal-error-msg" id="modalParteError" aria-live="polite" hidden></p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-cancel" id="btnCancelarParte">Cancelar</button>
+          <button type="submit" class="btn-modal-save">Guardar parte</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="scripts/cuartelero.js"></script>
+</body>
+</html>

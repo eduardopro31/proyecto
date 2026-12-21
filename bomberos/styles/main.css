@@ -1,0 +1,697 @@
+/* ==========================================================================
+   SISTEMA CUERPO DE BOMBEROS — ESTÉTICA MODERNA Y TÁCTIL
+   (Conservando colores institucionales y exactamente la misma disposición)
+   ========================================================================== */
+
+:root {
+  --bg-app: #f6f5f2;
+  --bg-dock: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-soft: #f1f0ec;
+  --border-hairline: rgba(15, 23, 42, 0.08);
+  --border-strong: #0f172a;
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --accent-red: #dc2626;
+  --accent-red-hover: #b91c1c;
+  --accent-red-tint: rgba(220, 38, 38, 0.09);
+  --accent-red-border: rgba(220, 38, 38, 0.25);
+
+  --input-bg: #f8fafc;
+  --input-border: rgba(15, 23, 42, 0.14);
+  --input-text: #0f172a;
+
+  --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.05);
+  --shadow-btn: 0 6px 18px rgba(220, 38, 38, 0.24);
+}
+
+html.dark-theme,
+body.dark-theme {
+  --bg-app: #0c1018;
+  --bg-dock: #121824;
+  --bg-elevated: #182030;
+  --bg-soft: #1d2638;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: #f8fafc;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --accent-red: #ef4444;
+  --accent-red-hover: #dc2626;
+  --accent-red-tint: rgba(239, 68, 68, 0.14);
+  --accent-red-border: rgba(239, 68, 68, 0.35);
+
+  --input-bg: #0c1018;
+  --input-border: rgba(255, 255, 255, 0.14);
+  --input-text: #f8fafc;
+
+  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.35);
+  --shadow-btn: 0 6px 20px rgba(239, 68, 68, 0.28);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Barra superior sutil de identidad Bomberos */
+.apparatus-stripe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: 50;
+  background: linear-gradient(90deg, #dc2626 0%, #ef4444 65%, #f59e0b 100%);
+}
+
+/* ==========================================================================
+   LAYOUT DIVIDIDO (MISMA POSICIÓN QUE ANTES)
+   ========================================================================== */
+.login-split {
+  height: 100vh;
+  padding-top: 4px;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   PANEL IZQUIERDO: INFORMACIÓN DEL SISTEMA (CON SCROLL INTERNO SUAVE)
+   ========================================================================== */
+.left-pane {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 40px 52px 52px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  border-right: 1px solid var(--border-hairline);
+}
+
+.left-pane::-webkit-scrollbar {
+  width: 8px;
+}
+
+.left-pane::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.left-pane::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
+
+.left-pane::-webkit-scrollbar-thumb:hover {
+  background-color: var(--accent-red);
+}
+
+.broadsheet {
+  width: 100%;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.broadsheet-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.crest-mark {
+  width: 54px;
+  height: 54px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background-color: transparent;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+}
+
+.crest-mark svg,
+.crest-logo-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.crest-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.crest-kicker {
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.crest-sub {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.welcome-block {
+  padding: 6px 0 10px;
+}
+
+.welcome-heading {
+  font-size: clamp(2rem, 3.2vw, 2.65rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.welcome-lead {
+  font-size: 1.02rem;
+  color: var(--text-secondary);
+  max-width: 540px;
+}
+
+/* Bloques informativos con acabado suave y moderno */
+.editorial-section {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 14px;
+  padding: 20px 22px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.section-index {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background-color: var(--accent-red-tint);
+  color: var(--accent-red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.section-content h2 {
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.section-content > p {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.manual-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.manual-list > li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.manual-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  font-weight: 800;
+  background-color: var(--bg-soft);
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.manual-list strong {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.manual-list p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.manual-sublist {
+  margin-top: 4px;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.manual-sublist li {
+  display: list-item;
+  list-style-type: disc;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.manual-list code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background-color: var(--accent-red-tint);
+  color: var(--accent-red);
+}
+
+/* ==========================================================================
+   PANEL DERECHO: ACCESO AL SISTEMA (ESTILO TÁCTIL MODERNO)
+   ========================================================================== */
+.right-pane {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-dock);
+  padding: 48px 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dock-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 460px;
+  height: 460px;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  overflow: hidden;
+  opacity: 0.18;
+  filter: grayscale(15%);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 56%, rgba(0, 0, 0, 0) 73%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 56%, rgba(0, 0, 0, 0) 73%);
+}
+
+html.dark-theme .dock-watermark,
+body.dark-theme .dock-watermark {
+  opacity: 0.22;
+}
+
+.dock-watermark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.06);
+  display: block;
+}
+
+.access-dock {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.dock-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dock-eyebrow {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-red);
+}
+
+.dock-title {
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.dock-subtitle {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+/* Botones de rol estilo Spotify / Instagram */
+.role-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.role-btn {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  border-radius: 16px;
+  padding: 0;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-elevated);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.role-accent-bar {
+  width: 6px;
+  flex-shrink: 0;
+}
+
+.role-btn-cuartelero .role-accent-bar {
+  background-color: var(--accent-red);
+}
+
+.role-btn-admin .role-accent-bar {
+  background-color: var(--border-strong);
+}
+
+.role-body {
+  flex: 1;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.role-top-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.role-name {
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.role-action-hint {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background-color: var(--bg-soft);
+  color: var(--text-secondary);
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.role-duty {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.role-btn:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09);
+}
+
+.role-btn-cuartelero:hover {
+  border-color: var(--accent-red-border);
+}
+
+.role-btn-cuartelero:hover .role-action-hint {
+  background-color: var(--accent-red);
+  color: #ffffff;
+}
+
+.role-btn-admin:hover .role-action-hint {
+  background-color: var(--border-strong);
+  color: var(--bg-dock);
+}
+
+.role-btn:active {
+  transform: scale(0.98);
+}
+
+/* ==========================================================================
+   FORMULARIO INLINE DE CONTRASEÑA
+   ========================================================================== */
+.admin-password-box {
+  background-color: var(--bg-soft);
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: popIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.97) translateY(-4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.admin-password-box[hidden] {
+  display: none;
+}
+
+.password-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input {
+  width: 100%;
+  padding: 12px 44px 12px 16px;
+  font-size: 0.95rem;
+  color: var(--input-text);
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 12px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.password-input:focus {
+  border-color: var(--accent-red);
+  box-shadow: 0 0 0 3px var(--accent-red-tint);
+}
+
+.password-input::-ms-reveal,
+.password-input::-ms-clear {
+  display: none;
+}
+
+.toggle-password-btn {
+  position: absolute;
+  right: 12px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  border-radius: 9999px;
+}
+
+.toggle-password-btn:hover {
+  color: var(--text-primary);
+}
+
+.password-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-confirm,
+.btn-cancel {
+  appearance: none;
+  padding: 11px 16px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-confirm {
+  background-color: var(--accent-red);
+  color: #ffffff;
+  border: none;
+  box-shadow: var(--shadow-btn);
+}
+
+.btn-confirm:hover {
+  background-color: var(--accent-red-hover);
+  transform: scale(1.02);
+}
+
+.btn-confirm:active,
+.btn-cancel:active {
+  transform: scale(0.97);
+}
+
+.btn-cancel {
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-hairline);
+}
+
+.btn-cancel:hover {
+  color: var(--text-primary);
+}
+
+.role-feedback {
+  min-height: 20px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.role-feedback.is-error {
+  color: var(--accent-red);
+  font-weight: 600;
+}
+
+.role-feedback.is-success {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   BOTÓN FLOTANTE DE TEMA (PILL ESTILO SPOTIFY)
+   ========================================================================== */
+.theme-toggle-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 100;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  background-color: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  transition: transform 0.16s ease, background-color 0.16s ease;
+}
+
+.theme-toggle-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  background-color: #1e293b;
+}
+
+.theme-toggle-btn:active {
+  transform: scale(0.97);
+}
+
+html.dark-theme .theme-toggle-btn,
+body.dark-theme .theme-toggle-btn {
+  background-color: #1e293b;
+  color: #f8fafc;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+html.dark-theme .theme-toggle-btn:hover,
+body.dark-theme .theme-toggle-btn:hover {
+  background-color: #dc2626;
+  border-color: #dc2626;
+}
+
+.theme-toggle-icon {
+  display: flex;
+  align-items: center;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 960px) {
+  .login-split {
+    height: auto;
+    overflow: visible;
+    grid-template-columns: 1fr;
+  }
+
+  .left-pane {
+    height: auto;
+    overflow-y: visible;
+    padding: 36px 24px;
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .right-pane {
+    padding: 36px 24px 84px;
+  }
+}
+
+@media (max-width: 540px) {
+  .editorial-section {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
