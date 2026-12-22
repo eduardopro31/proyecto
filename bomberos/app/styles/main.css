@@ -4,28 +4,28 @@
    ========================================================================== */
 
 :root {
-  --bg-app: #f6f5f2;
-  --bg-dock: #ffffff;
-  --bg-elevated: #ffffff;
-  --bg-soft: #f1f0ec;
-  --border-hairline: rgba(15, 23, 42, 0.08);
+  --bg-app: #dfe5ec;
+  --bg-dock: #f1f5f9;
+  --bg-elevated: #f1f5f9;
+  --bg-soft: #e4eaf1;
+  --border-hairline: rgba(15, 23, 42, 0.09);
   --border-strong: #0f172a;
 
   --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-secondary: #334155;
+  --text-muted: #55657a;
 
-  --accent-red: #dc2626;
-  --accent-red-hover: #b91c1c;
-  --accent-red-tint: rgba(220, 38, 38, 0.09);
-  --accent-red-border: rgba(220, 38, 38, 0.25);
+  --accent-red: #cf222e;
+  --accent-red-hover: #a40e26;
+  --accent-red-tint: rgba(207, 34, 46, 0.09);
+  --accent-red-border: rgba(207, 34, 46, 0.24);
 
   --input-bg: #f8fafc;
-  --input-border: rgba(15, 23, 42, 0.14);
+  --input-border: rgba(15, 23, 42, 0.16);
   --input-text: #0f172a;
 
-  --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.05);
-  --shadow-btn: 0 6px 18px rgba(220, 38, 38, 0.24);
+  --shadow-card: 0 6px 24px rgba(15, 23, 42, 0.07);
+  --shadow-btn: 0 6px 18px rgba(207, 34, 46, 0.22);
 }
 
 html.dark-theme,
@@ -81,7 +81,7 @@ body {
   right: 0;
   height: 4px;
   z-index: 50;
-  background: linear-gradient(90deg, #dc2626 0%, #ef4444 65%, #f59e0b 100%);
+  background: linear-gradient(90deg, #cf222e 0%, #e11d48 58%, #f59e0b 100%);
 }
 
 /* ==========================================================================

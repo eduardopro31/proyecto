@@ -288,7 +288,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const guardiaActual = obtenerRangoGuardiaDeFecha();
 
   const dateElement = document.getElementById("currentDateText");
-  const guardiaHorarioText = document.getElementById("guardiaHorarioText");
+  const guardiaTurnoCard = document.getElementById("guardiaTurnoPill");
+  const guardiaInicioFecha = document.getElementById("guardiaInicioFecha");
+  const guardiaFinFecha = document.getElementById("guardiaFinFecha");
+  const guardiaProgressFill = document.getElementById("guardiaProgressFill");
+  const guardiaProgressPct = document.getElementById("guardiaProgressPct");
+  const guardiaTranscurrido = document.getElementById("guardiaTranscurrido");
+  const guardiaRestante = document.getElementById("guardiaRestante");
 
   if (dateElement) {
     const options = {
@@ -301,11 +307,38 @@ document.addEventListener("DOMContentLoaded", () => {
     dateElement.textContent = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
   }
 
-  if (guardiaHorarioText) {
-    const formatoHora = (d) =>
-      `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")} 09:00 AM`;
-    guardiaHorarioText.textContent = `Turno: ${formatoHora(guardiaActual.inicio)} a ${formatoHora(guardiaActual.fin)}`;
+  function formatearFechaCorta(fecha) {
+    const dia = String(fecha.getDate()).padStart(2, "0");
+    const mes = fecha.toLocaleDateString("es-ES", { month: "short" }).replace(".", "");
+    return `${dia} ${mes}`;
   }
+
+  function actualizarTarjetaTurno() {
+    const ahora = new Date();
+    const { inicio, fin } = obtenerRangoGuardiaDeFecha(ahora);
+
+    if (guardiaInicioFecha) guardiaInicioFecha.textContent = formatearFechaCorta(inicio);
+    if (guardiaFinFecha) guardiaFinFecha.textContent = formatearFechaCorta(fin);
+
+    const totalMs = fin.getTime() - inicio.getTime();
+    const elapsedMs = Math.min(Math.max(ahora.getTime() - inicio.getTime(), 0), totalMs);
+    const remainMs = Math.max(totalMs - elapsedMs, 0);
+    const pct = Math.round((elapsedMs / totalMs) * 100);
+
+    if (guardiaProgressFill) guardiaProgressFill.style.width = `${pct}%`;
+    if (guardiaProgressPct) guardiaProgressPct.textContent = `${pct}%`;
+
+    const elMin = Math.floor(elapsedMs / 60000);
+    const remMin = Math.ceil(remainMs / 60000);
+    const fmtDur = (m) => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
+
+    if (guardiaTranscurrido) guardiaTranscurrido.textContent = `Transc.: ${fmtDur(elMin)}`;
+    if (guardiaRestante) guardiaRestante.textContent = `Restan: ${fmtDur(remMin)}`;
+    if (guardiaTurnoCard) guardiaTurnoCard.classList.toggle("is-urgent", remainMs <= 3600000);
+  }
+
+  actualizarTarjetaTurno();
+  setInterval(actualizarTarjetaTurno, 30000);
 
   function crearFechaEnGuardiaConOffset(diasOffset, horaStr) {
     const [hh, mm] = horaStr.split(":").map(Number);
@@ -399,6 +432,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let diaSeleccionado = null;
   let partesSeleccionados = new Set();
   let accionBorradoPendiente = null;
+  let calYear = guardiaActual.inicio.getFullYear();
+  let calMonth = guardiaActual.inicio.getMonth();
 
   const partesList = document.getElementById("partesList");
   const partesCountBadge = document.getElementById("partesCountBadge");
@@ -588,7 +623,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btnBackLedger.hidden = false;
         btnBackLedger.textContent = "← Volver al día actual";
       }
-      if (ledgerMainTitle) ledgerMainTitle.textContent = "Partes de Días Anteriores";
+      if (ledgerMainTitle) ledgerMainTitle.textContent = "Calendario de Guardias";
       if (btnVerHistorial) btnVerHistorial.classList.add("is-active");
       if (btnVerHistorialText) btnVerHistorialText.textContent = "Partes de días anteriores";
 
@@ -596,48 +631,270 @@ document.addEventListener("DOMContentLoaded", () => {
         partesCountBadge.textContent = `${diasAnteriores.length} ${diasAnteriores.length === 1 ? "guardia archivada" : "guardias archivadas"}`;
       }
 
-      if (diasAnteriores.length === 0) {
-        renderListaDePartes(
-          [],
-          "Sin guardias anteriores",
-          "Aún no existen partes archivados de días anteriores."
-        );
-        return;
+      const diasPorKey = new Map();
+      diasAnteriores.forEach((d) => diasPorKey.set(d.shiftKey, d));
+
+      const nombresMeses = [
+        "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+        "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+      ];
+      const diasSemanaHeader = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+
+      const primerDiaMes = new Date(calYear, calMonth, 1);
+      const diasEnMes = new Date(calYear, calMonth + 1, 0).getDate();
+      const offsetLunes = (primerDiaMes.getDay() + 6) % 7; // 0 = Lunes ... 6 = Domingo
+      const diasMesAnterior = new Date(calYear, calMonth, 0).getDate();
+      const totalCeldas = Math.ceil((offsetLunes + diasEnMes) / 7) * 7;
+
+      const hoyKey = rangoHoy.shiftKey;
+      const esMesActual = calYear === rangoHoy.inicio.getFullYear() && calMonth === rangoHoy.inicio.getMonth();
+
+      const formatKey = (y, m, d) =>
+        `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+      const formatoRangoCorto = (inicio, fin) => {
+        const f = (dt) =>
+          `${String(dt.getDate()).padStart(2, "0")}/${String(dt.getMonth() + 1).padStart(2, "0")} 09:00 AM`;
+        return `${f(inicio)} → ${f(fin)}`;
+      };
+
+      const formatoFechaLarga = (dt) => {
+        const txt = dt.toLocaleDateString("es-ES", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+        return txt.charAt(0).toUpperCase() + txt.slice(1);
+      };
+
+      const celdasHtml = [];
+      let guardiasEsteMes = 0;
+
+      for (let i = 0; i < totalCeldas; i++) {
+        const num = i - offsetLunes + 1;
+        let y = calYear;
+        let m = calMonth;
+        let d = num;
+        let fueraMes = false;
+
+        if (num <= 0) {
+          fueraMes = true;
+          d = diasMesAnterior + num;
+          m = calMonth - 1;
+          if (m < 0) { m = 11; y -= 1; }
+        } else if (num > diasEnMes) {
+          fueraMes = true;
+          d = num - diasEnMes;
+          m = calMonth + 1;
+          if (m > 11) { m = 0; y += 1; }
+        }
+
+        const key = formatKey(y, m, d);
+        const infoDia = diasPorKey.get(key);
+        const esHoy = key === hoyKey;
+
+        if (!fueraMes && infoDia) guardiasEsteMes++;
+
+        const classes = ["cal-cell"];
+        if (fueraMes) classes.push("is-outside");
+        if (esHoy) classes.push("is-today");
+        if (infoDia) classes.push("has-partes");
+
+        if (infoDia) {
+          const count = infoDia.partes.length;
+          const labelCount = `${count} ${count === 1 ? "parte" : "partes"}`;
+          const rangeText = formatoRangoCorto(infoDia.inicio, infoDia.fin);
+          const dateTitle = formatoFechaLarga(infoDia.inicio);
+          celdasHtml.push(`
+            <button
+              type="button"
+              class="${classes.join(" ")}"
+              data-shift-key="${infoDia.shiftKey}"
+              data-preview-title="${escapeHtml(dateTitle)}"
+              data-preview-range="${escapeHtml(rangeText)}"
+              data-preview-count="${escapeHtml(labelCount)}"
+              title="${escapeHtml(`${dateTitle} · ${labelCount} (${rangeText})`)}"
+            >
+              <span class="cal-day-num">${d}</span>
+              <span class="cal-day-badge">${count}</span>
+              <span class="cal-day-sub">${count === 1 ? "parte" : "partes"}</span>
+            </button>
+          `);
+        } else if (esHoy) {
+          celdasHtml.push(`
+            <button
+              type="button"
+              class="${classes.join(" ")}"
+              data-go-today="true"
+              title="Ir a la guardia activa de hoy"
+            >
+              <span class="cal-day-num">${d}</span>
+              <span class="cal-today-tag">Hoy</span>
+            </button>
+          `);
+        } else {
+          celdasHtml.push(`
+            <div class="${classes.join(" ")}" aria-disabled="true">
+              <span class="cal-day-num">${d}</span>
+            </div>
+          `);
+        }
       }
 
-      const formatoCorto = (d) =>
-        `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")} 09:00 AM`;
+      const diasDelMesOrdenados = diasAnteriores.filter(
+        (d) => d.inicio.getFullYear() === calYear && d.inicio.getMonth() === calMonth
+      );
 
       partesList.innerHTML = `
-        <div class="history-days-list">
-          ${diasAnteriores
-            .map(
-              (dia) => `
-              <button type="button" class="history-day-window" data-shift-key="${dia.shiftKey}">
-                <div class="history-day-info">
-                  <span class="history-day-title">Partes del día ${escapeHtml(dia.fechaLabel)}</span>
-                  <span class="history-day-range">Guardia: ${formatoCorto(dia.inicio)} a ${formatoCorto(dia.fin)}</span>
-                </div>
-                <div class="history-day-meta">
-                  <span class="history-day-count">${dia.partes.length} ${dia.partes.length === 1 ? "parte" : "partes"}</span>
-                  <span class="history-day-arrow" aria-hidden="true">→</span>
-                </div>
+        <div class="history-calendar">
+          <div class="cal-toolbar">
+            <div class="cal-nav-group">
+              <button type="button" class="cal-nav-btn" id="calPrevMonth" aria-label="Mes anterior" title="Mes anterior">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"/>
+                </svg>
               </button>
-            `
-            )
-            .join("")}
+              <div class="cal-month-title">
+                <span>${nombresMeses[calMonth]}</span>
+                <span class="cal-year">${calYear}</span>
+              </div>
+              <button type="button" class="cal-nav-btn" id="calNextMonth" aria-label="Mes siguiente" title="Mes siguiente">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="cal-toolbar-meta">
+              ${!esMesActual ? `<button type="button" class="cal-today-btn" id="calJumpToday">Ir a hoy</button>` : ""}
+              <span class="cal-month-badge">${guardiasEsteMes} ${guardiasEsteMes === 1 ? "día con partes" : "días con partes"}</span>
+            </div>
+          </div>
+
+          <div class="cal-weekdays" aria-hidden="true">
+            ${diasSemanaHeader.map((w) => `<span>${w}</span>`).join("")}
+          </div>
+
+          <div class="cal-grid">
+            ${celdasHtml.join("")}
+          </div>
+
+          <div class="cal-preview-bar" id="calPreviewBar">
+            <div class="cal-legend">
+              <span class="cal-legend-item"><i class="cal-dot is-archived"></i> Guardia archivada (clic para abrir)</span>
+              <span class="cal-legend-item"><i class="cal-dot is-today"></i> Guardia activa (hoy)</span>
+              <span class="cal-legend-item"><i class="cal-dot is-empty"></i> Sin partes</span>
+            </div>
+          </div>
+
+          ${
+            diasDelMesOrdenados.length > 0
+              ? `
+                <div class="cal-quick-strip">
+                  <span class="cal-quick-label">Acceso rápido · ${nombresMeses[calMonth]}</span>
+                  <div class="cal-quick-chips">
+                    ${diasDelMesOrdenados
+                      .map((dia) => {
+                        const weekdayShort = dia.inicio
+                          .toLocaleDateString("es-ES", { weekday: "short" })
+                          .replace(".", "");
+                        const dayNum = String(dia.inicio.getDate()).padStart(2, "0");
+                        return `
+                          <button type="button" class="cal-quick-chip" data-shift-key="${dia.shiftKey}">
+                            <span class="chip-day">${weekdayShort} ${dayNum}</span>
+                            <span class="chip-count">${dia.partes.length} ${dia.partes.length === 1 ? "parte" : "partes"}</span>
+                          </button>
+                        `;
+                      })
+                      .join("")}
+                  </div>
+                </div>
+              `
+              : `<div class="cal-empty-month">No hay guardias archivadas en ${nombresMeses[calMonth]} de ${calYear}.</div>`
+          }
         </div>
       `;
 
-      partesList.querySelectorAll(".history-day-window").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          diaSeleccionado = btn.dataset.shiftKey;
-          partesSeleccionados.clear();
-          actualizarTextoBtnBorrar();
-          vistaActual = "historial-detalle";
+      const prevBtn = document.getElementById("calPrevMonth");
+      const nextBtn = document.getElementById("calNextMonth");
+      const jumpBtn = document.getElementById("calJumpToday");
+      const previewBar = document.getElementById("calPreviewBar");
+      const defaultPreviewHtml = previewBar ? previewBar.innerHTML : "";
+
+      if (prevBtn) {
+        prevBtn.addEventListener("click", () => {
+          calMonth -= 1;
+          if (calMonth < 0) { calMonth = 11; calYear -= 1; }
           renderVistaAdmin();
         });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          calMonth += 1;
+          if (calMonth > 11) { calMonth = 0; calYear += 1; }
+          renderVistaAdmin();
+        });
+      }
+
+      if (jumpBtn) {
+        jumpBtn.addEventListener("click", () => {
+          calYear = rangoHoy.inicio.getFullYear();
+          calMonth = rangoHoy.inicio.getMonth();
+          renderVistaAdmin();
+        });
+      }
+
+      const abrirDiaHistorial = (shiftKey) => {
+        diaSeleccionado = shiftKey;
+        partesSeleccionados.clear();
+        actualizarTextoBtnBorrar();
+        vistaActual = "historial-detalle";
+        renderVistaAdmin();
+      };
+
+      partesList.querySelectorAll("[data-shift-key]").forEach((el) => {
+        el.addEventListener("click", () => abrirDiaHistorial(el.dataset.shiftKey));
       });
+
+      partesList.querySelectorAll(".cal-cell.has-partes").forEach((cell) => {
+        cell.addEventListener("mouseenter", () => {
+          if (!previewBar) return;
+          previewBar.innerHTML = `
+            <div class="cal-preview-detail">
+              <strong>${escapeHtml(cell.dataset.previewTitle)}</strong>
+              <span class="cal-preview-range">${escapeHtml(cell.dataset.previewRange)}</span>
+              <span class="cal-preview-count">${escapeHtml(cell.dataset.previewCount)}</span>
+            </div>
+          `;
+        });
+        cell.addEventListener("mouseleave", () => {
+          if (previewBar) previewBar.innerHTML = defaultPreviewHtml;
+        });
+        cell.addEventListener("focus", () => {
+          if (!previewBar) return;
+          previewBar.innerHTML = `
+            <div class="cal-preview-detail">
+              <strong>${escapeHtml(cell.dataset.previewTitle)}</strong>
+              <span class="cal-preview-range">${escapeHtml(cell.dataset.previewRange)}</span>
+              <span class="cal-preview-count">${escapeHtml(cell.dataset.previewCount)}</span>
+            </div>
+          `;
+        });
+        cell.addEventListener("blur", () => {
+          if (previewBar) previewBar.innerHTML = defaultPreviewHtml;
+        });
+      });
+
+      const todayCell = partesList.querySelector("[data-go-today]");
+      if (todayCell) {
+        todayCell.addEventListener("click", () => {
+          vistaActual = "actual";
+          diaSeleccionado = null;
+          renderVistaAdmin();
+        });
+      }
       return;
     }
 
@@ -652,9 +909,17 @@ document.addEventListener("DOMContentLoaded", () => {
       if (dayDetailActions) dayDetailActions.hidden = false;
       if (btnBackLedger) {
         btnBackLedger.hidden = false;
-        btnBackLedger.textContent = "← Volver a días anteriores";
+        btnBackLedger.textContent = "← Volver al calendario";
       }
-      if (ledgerMainTitle) ledgerMainTitle.textContent = `Partes del día ${grupo.fechaLabel}`;
+      if (ledgerMainTitle) {
+        const fechaBonita = grupo.inicio.toLocaleDateString("es-ES", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+        ledgerMainTitle.textContent = fechaBonita.charAt(0).toUpperCase() + fechaBonita.slice(1);
+      }
       if (btnVerHistorial) btnVerHistorial.classList.add("is-active");
       if (btnVerHistorialText) btnVerHistorialText.textContent = "Partes de días anteriores";
 

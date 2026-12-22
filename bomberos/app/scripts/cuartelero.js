@@ -82,10 +82,16 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const dateElement = document.getElementById("currentDateText");
-  const guardiaHorarioText = document.getElementById("guardiaHorarioText");
-  const guardiaTimer = document.getElementById("guardiaTimer");
+  const guardiaTurnoCard = document.getElementById("guardiaTurnoPill");
+  const guardiaInicioFecha = document.getElementById("guardiaInicioFecha");
+  const guardiaFinFecha = document.getElementById("guardiaFinFecha");
+  const guardiaProgressFill = document.getElementById("guardiaProgressFill");
+  const guardiaProgressPct = document.getElementById("guardiaProgressPct");
+  const guardiaTranscurrido = document.getElementById("guardiaTranscurrido");
+  const guardiaRestante = document.getElementById("guardiaRestante");
 
-  const { inicio: guardiaInicio, fin: guardiaFin } = obtenerRangoGuardiaActual();
+  const { inicio: guardiaInicio } = obtenerRangoGuardiaActual();
+  let turnoActualMs = guardiaInicio.getTime();
 
   if (dateElement) {
     const options = {
@@ -98,41 +104,62 @@ document.addEventListener("DOMContentLoaded", () => {
     dateElement.textContent = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
   }
 
-  if (guardiaHorarioText) {
-    const formatoHora = (d) =>
-      `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")} 09:00 AM`;
-    guardiaHorarioText.textContent = `Turno: ${formatoHora(guardiaInicio)} a ${formatoHora(guardiaFin)}`;
+  function formatearFechaCorta(fecha) {
+    const dia = String(fecha.getDate()).padStart(2, "0");
+    const mes = fecha.toLocaleDateString("es-ES", { month: "short" }).replace(".", "");
+    return `${dia} ${mes}`;
+  }
+
+  function actualizarTarjetaTurno(ahora = new Date()) {
+    const { inicio, fin } = obtenerRangoGuardiaActual(ahora);
+
+    if (inicio.getTime() !== turnoActualMs) {
+      turnoActualMs = inicio.getTime();
+      if (dateElement) {
+        const formattedDate = inicio.toLocaleDateString("es-ES", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+        dateElement.textContent = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
+      }
+      renderPartes();
+    }
+
+    if (guardiaInicioFecha) guardiaInicioFecha.textContent = formatearFechaCorta(inicio);
+    if (guardiaFinFecha) guardiaFinFecha.textContent = formatearFechaCorta(fin);
+
+    const totalMs = fin.getTime() - inicio.getTime();
+    const elapsedMs = Math.min(Math.max(ahora.getTime() - inicio.getTime(), 0), totalMs);
+    const remainMs = Math.max(totalMs - elapsedMs, 0);
+    const pct = Math.round((elapsedMs / totalMs) * 100);
+
+    if (guardiaProgressFill) guardiaProgressFill.style.width = `${pct}%`;
+    if (guardiaProgressPct) guardiaProgressPct.textContent = `${pct}%`;
+
+    const elMin = Math.floor(elapsedMs / 60000);
+    const fmtDur = (m) => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
+
+    if (guardiaTranscurrido) guardiaTranscurrido.textContent = `Transc.: ${fmtDur(elMin)}`;
+
+    if (guardiaRestante) {
+      const remainSec = Math.floor(remainMs / 1000);
+      if (remainSec < 3600) {
+        const mm = String(Math.floor(remainSec / 60)).padStart(2, "0");
+        const ss = String(remainSec % 60).padStart(2, "0");
+        guardiaRestante.textContent = `Restan: ${mm}m ${ss}s`;
+      } else {
+        const remMin = Math.ceil(remainMs / 60000);
+        guardiaRestante.textContent = `Restan: ${fmtDur(remMin)}`;
+      }
+    }
+
+    if (guardiaTurnoCard) guardiaTurnoCard.classList.toggle("is-urgent", remainMs <= 3600000);
   }
 
   function actualizarRelojRegresivo() {
-    if (!guardiaTimer) return;
-
-    const ahora = new Date();
-    const { fin } = obtenerRangoGuardiaActual(ahora);
-    const diffMs = fin.getTime() - ahora.getTime();
-
-    if (diffMs <= 0) {
-      guardiaTimer.textContent = "CIERRE: 00m 00s";
-      guardiaTimer.classList.add("is-urgent");
-      renderPartes();
-      return;
-    }
-
-    const diffSegundos = Math.floor(diffMs / 1000);
-
-    if (diffSegundos >= 3600) {
-      const horas = Math.floor(diffSegundos / 3600);
-      const minutos = Math.floor((diffSegundos % 3600) / 60);
-      guardiaTimer.textContent = `CIERRE EN: ${horas}h ${minutos}m`;
-      guardiaTimer.classList.remove("is-urgent");
-    } else {
-      const minutos = Math.floor(diffSegundos / 60);
-      const segundos = diffSegundos % 60;
-      const mm = String(minutos).padStart(2, "0");
-      const ss = String(segundos).padStart(2, "0");
-      guardiaTimer.textContent = `CIERRE EN: ${mm}m ${ss}s`;
-      guardiaTimer.classList.add("is-urgent");
-    }
+    actualizarTarjetaTurno(new Date());
   }
 
   actualizarRelojRegresivo();

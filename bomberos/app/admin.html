@@ -115,8 +115,48 @@
         <span class="shift-kicker">Guardia en curso</span>
         <h2 id="sectionTitle">Partes de la Guardia del Día</h2>
         <p class="toolbar-date" id="currentDateText">Cargando fecha...</p>
-        <div class="guardia-pill" id="guardiaTurnoPill">
-          <span id="guardiaHorarioText">Turno: 09:00 AM a 09:00 AM</span>
+        <div class="guardia-card" id="guardiaTurnoPill" role="region" aria-label="Horario del turno de 24 horas">
+          <div class="guardia-card-top">
+            <span class="guardia-card-label">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+              Turno 24 h
+            </span>
+            <span class="guardia-pct-badge" id="guardiaProgressPct">0%</span>
+          </div>
+
+          <div class="guardia-timeline">
+            <div class="guardia-point">
+              <span class="guardia-point-role">Inicio</span>
+              <span class="guardia-point-time">09:00 AM</span>
+              <span class="guardia-point-date" id="guardiaInicioFecha">--</span>
+            </div>
+
+            <div class="guardia-connector" aria-hidden="true">
+              <span class="guardia-connector-dot"></span>
+              <span class="guardia-connector-line"></span>
+              <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 2 8 6 4 10"/>
+              </svg>
+            </div>
+
+            <div class="guardia-point is-end">
+              <span class="guardia-point-role">Cierre</span>
+              <span class="guardia-point-time">09:00 AM</span>
+              <span class="guardia-point-date" id="guardiaFinFecha">--</span>
+            </div>
+          </div>
+
+          <div class="guardia-progress-track" aria-hidden="true">
+            <div class="guardia-progress-fill" id="guardiaProgressFill" style="width: 0%"></div>
+          </div>
+
+          <div class="guardia-meta-row">
+            <span id="guardiaTranscurrido">Transc.: 0h 00m</span>
+            <span class="guardia-meta-restante" id="guardiaRestante">Restan: 24h 00m</span>
+          </div>
         </div>
       </div>
 

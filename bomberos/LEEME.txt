@@ -1,0 +1,38 @@
+======================================================
+  CUERPO DE BOMBEROS - LIBRO DIGITAL DE GUARDIA
+======================================================
+
+COMO INICIAR EL SISTEMA (WINDOWS)
+------------------------------------------------------
+1. Extrae toda la carpeta (si la recibiste en archivo .zip).
+2. Haz doble clic en: Iniciar_Sistema.bat
+3. Se abrira una ventana y tu navegador en http://localhost:8080/
+   (Si el puerto 8080 esta ocupado, elegira automaticamente otro libre.)
+4. No cierres la ventana negra mientras uses el sistema.
+   Para cerrarlo, simplemente cierra esa ventana.
+
+No requiere internet, Node.js ni Python. Funciona en Windows 10/11
+usando solo herramientas integradas del sistema.
+
+ACCESOS
+------------------------------------------------------
+- Cuartelero: ingreso directo desde la pantalla principal.
+- Administrador: contrasena inicial -> 1234
+  (Puedes cambiarla en: app\scripts\tabs\inicio.js)
+
+NOTAS IMPORTANTES
+------------------------------------------------------
+- Los partes y notificaciones se guardan localmente en tu navegador
+  (localStorage). Si abres Cuartelero y Administrador en dos pestanas
+  del mismo navegador, se sincronizan en tiempo real.
+- Para generar/descargar el parte oficial en PDF desde Administrador,
+  permite las ventanas emergentes en tu navegador.
+- Tambien puedes abrir app\index.html directamente, pero se recomienda
+  Iniciar_Sistema.bat para que las pestanas sincronicen correctamente.
+
+ESTRUCTURA DE LA CARPETA
+------------------------------------------------------
+- Iniciar_Sistema.bat   -> Lanzador de doble clic
+- servidor\server.ps1   -> Servidor local ligero (PowerShell)
+- app\                  -> Archivos del sistema (HTML, CSS, JS, escudo)
+- LEEME.txt             -> Esta guia
